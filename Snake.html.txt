@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>OOP Snake Game</title>
+<style>
+body{font-family:Arial;text-align:center;background:#1e1e2f;color:white}
+canvas{background:black;border:3px solid white}
+button{padding:10px 20px;font-size:16px;background:#00b894;color:white;border:none;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<h2>🐍 OOP Snake Game</h2>
+<p id="score">Score: 0</p>
+<canvas id="board" width="400" height="400"></canvas>
+<br><br>
+<button onclick="game.start()">Start Game</button>
+<p>Keyboard Arrow Keys tho snake ni move cheyyi</p>
+
+<script>
+class Snake{
+  constructor(){
+    this.body=[{x:200,y:200}];
+    this.dx=20;
+    this.dy=0;
+  }
+  move(){
+    let head={x:this.body[0].x+this.dx, y:this.body[0].y+this.dy};
+    this.body.unshift(head);
+    this.body.pop();
+  }
+  grow(){
+    let tail=this.body[this.body.length-1];
+    this.body.push({x:tail.x,y:tail.y});
+  }
+}
+
+class Game{
+  constructor(){
+    this.canvas=document.getElementById("board");
+    this.ctx=this.canvas.getContext("2d");
+    this.snake=new Snake();
+    this.food={x:100,y:100};
+    this.score=0;
+    document.addEventListener("keydown",(e)=>this.changeDirection(e));
+  }
+  start(){
+    this.snake=new Snake();
+    this.score=0;
+    this.makeFood();
+    clearInterval(this.timer);
+    this.timer=setInterval(()=>this.play(),150);
+  }
+  makeFood(){
+    this.food={
+      x:Math.floor(Math.random()*20)*20,
+      y:Math.floor(Math.random()*20)*20
+    };
+  }
+  changeDirection(e){
+    if(e.key==="ArrowUp" && this.snake.dy===0){this.snake.dx=0;this.snake.dy=-20;}
+    if(e.key==="ArrowDown" && this.snake.dy===0){this.snake.dx=0;this.snake.dy=20;}
+    if(e.key==="ArrowLeft" && this.snake.dx===0){this.snake.dx=-20;this.snake.dy=0;}
+    if(e.key==="ArrowRight" && this.snake.dx===0){this.snake.dx=20;this.snake.dy=0;}
+  }
+  play(){
+    this.snake.move();
+    let head=this.snake.body[0];
+
+    if(head.x<0||head.x>=400||head.y<0||head.y>=400){
+      clearInterval(this.timer);
+      alert("Game Over! Score: "+this.score);
+      return;
+    }
+    if(head.x===this.food.x && head.y===this.food.y){
+      this.score+=10;
+      this.snake.grow();
+      this.makeFood();
+    }
+    document.getElementById("score").innerHTML="Score: "+this.score;
+    this.draw();
+  }
+  draw(){
+    this.ctx.fillStyle="black";
+    this.ctx.fillRect(0,0,400,400);
+    this.ctx.fillStyle="red";
+    this.ctx.fillRect(this.food.x,this.food.y,20,20);
+    this.ctx.fillStyle="lime";
+    for(let part of this.snake.body){
+      this.ctx.fillRect(part.x,part.y,18,18);
+    }
+  }
+}
+
+let game=new Game();
+game.draw();
+</script>
+</body>
+</html>
